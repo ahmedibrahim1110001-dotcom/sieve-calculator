@@ -1,0 +1,2952 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1B3A5C" />
+<meta name="description" content="حاسبة اختبار المنخل لدقيق صناعة المكرونة — حساب فوري للمتخلف التراكمي والفاقد، حفظ سجل العينات، ومشاركة التقرير كصورة PNG بدون إنترنت." />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="اختبار المنخل" />
+<title>حاسبة اختبار المنخل | مراقبة الجودة</title>
+<style>
+  :root {
+    --navy: #1B3A5C;
+    --navy-dark: #132B45;
+    --header-blue: #2E5987;
+    --bg: #E8EEF5;
+    --surface: #FFFFFF;
+    --row-alt: #F2F5F9;
+    --loss-bg: #DCEEF7;
+    --loss-ink: #0F2942;
+    --loss-border: #B8D8EA;
+    --input-bg: #FFF9D6;
+    --input-focus-bg: #FFF4B3;
+    --input-border: #D9BF59;
+    --input-ink: #11263D;
+    --ink: #152536;
+    --muted: #52657A;
+    --line: #CBD6E2;
+    --line-soft: #DCE4EE;
+    --danger: #B91C1C;
+    --danger-bg: #FEE2E2;
+    --danger-border: #FCA5A5;
+    --ok: #0F6D4A;
+    --ok-bg: #E6F6EF;
+    --ok-border: #9FD9C0;
+    --shadow-card: 0 12px 32px rgba(27, 58, 92, 0.12), 0 2px 6px rgba(27, 58, 92, 0.06);
+    --radius-lg: 16px;
+    --radius-md: 11px;
+    --radius-sm: 8px;
+    --font-sans: "IBM Plex Sans Arabic", "Cairo", "Tajawal", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 12px 10px calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-shell {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ---------- Top navigation tabs ---------- */
+  .top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 4px 12px rgba(27, 58, 92, 0.06);
+  }
+
+  .tab-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .tab-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    min-height: 46px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .tab-btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .tab-btn.active {
+    background: var(--navy);
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(27, 58, 92, 0.25);
+  }
+
+  .tab-btn:not(.active):hover {
+    background: var(--row-alt);
+    color: var(--navy);
+  }
+
+  .count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    background: var(--loss-bg);
+    color: var(--navy);
+  }
+
+  .tab-btn.active .count-badge {
+    background: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+  }
+
+  .offline-pill {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ok);
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    padding: 6px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 580px) {
+    .tab-group { width: auto; min-width: 340px; }
+    .offline-pill { display: inline-flex; }
+  }
+
+  /* ---------- Views ---------- */
+  .view {
+    display: none;
+  }
+
+  .view.active {
+    display: block;
+    animation: fadeSlide 0.18s ease;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- Main Report Sheet ---------- */
+  .sheet {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+
+  .report-header {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 18px 18px 16px;
+    text-align: center;
+    position: relative;
+  }
+
+  .report-header h1 {
+    margin: 0;
+    font-size: clamp(18px, 3.8vw, 23px);
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: 0.1px;
+    word-break: break-word;
+  }
+
+  .report-subtitle {
+    margin: 5px 0 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #D2E1F2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .report-subtitle svg {
+    width: 15px;
+    height: 15px;
+    opacity: 0.9;
+  }
+
+  /* ---------- Editing Saved Banner ---------- */
+  .editing-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #EFF6FC;
+    border-bottom: 1px solid #C5DAF0;
+    padding: 10px 16px;
+    font-size: 13.5px;
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .editing-banner.show {
+    display: flex;
+  }
+
+  .editing-banner-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .editing-banner-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--header-blue);
+    flex-shrink: 0;
+  }
+
+  .link-btn {
+    border: 1px solid #B6CCE4;
+    background: #FFFFFF;
+    color: var(--navy);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .link-btn:hover {
+    background: var(--row-alt);
+  }
+
+  .sheet-body {
+    padding: 16px 14px 18px;
+  }
+
+  @media (min-width: 520px) {
+    .sheet-body { padding: 18px 20px 20px; }
+  }
+
+  /* ---------- Meta Inputs ---------- */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .field.span-2 {
+    grid-column: 1 / -1;
+  }
+
+  .field label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    padding-inline-start: 2px;
+  }
+
+  input[type="text"],
+  input[type="search"],
+  input[type="date"] {
+    font: inherit;
+    color: var(--input-ink);
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    border-radius: var(--radius-sm);
+    min-height: 46px;
+    padding: 8px 12px;
+    width: 100%;
+    transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  input[type="text"]:focus,
+  input[type="search"]:focus,
+  input[type="date"]:focus {
+    outline: none;
+    background: var(--input-focus-bg);
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.16);
+  }
+
+  .sample-input {
+    font-size: 16.5px;
+    font-weight: 700;
+  }
+
+  .unit-box {
+    position: relative;
+  }
+
+  .unit-box input {
+    direction: ltr;
+    text-align: center;
+    padding-inline-end: 42px;
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .unit-label {
+    position: absolute;
+    inset-inline-end: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  /* ---------- Alert Banner ---------- */
+  .alert-box {
+    display: none;
+    margin-bottom: 12px;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    background: var(--danger-bg);
+    border: 1.5px solid var(--danger-border);
+    color: var(--danger);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.55;
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .alert-box.show {
+    display: flex;
+  }
+
+  .alert-box svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* ---------- Sieve Table ---------- */
+  .table-wrap {
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+
+  table.sieve-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .sieve-table thead th {
+    background: var(--header-blue);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 8px;
+    text-align: center;
+    line-height: 1.4;
+    border-inline-start: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .sieve-table thead th:first-child {
+    border-inline-start: none;
+    width: 34%;
+  }
+
+  .sieve-table thead th:nth-child(2) {
+    width: 34%;
+  }
+
+  .sieve-table thead th:nth-child(3) {
+    width: 32%;
+  }
+
+  .sieve-table tbody td {
+    padding: 7px 6px;
+    text-align: center;
+    vertical-align: middle;
+    border-top: 1px solid var(--line-soft);
+    border-inline-start: 1px solid var(--line-soft);
+    background: #FFFFFF;
+  }
+
+  .sieve-table tbody td:first-child {
+    border-inline-start: none;
+  }
+
+  .sieve-table tbody tr:nth-child(even) td {
+    background: var(--row-alt);
+  }
+
+  .sieve-table tbody td.sieve-size {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    padding-inline: 6px;
+  }
+
+  .sieve-table tbody td.sieve-size.label-wide {
+    font-size: 14.5px;
+  }
+
+  .sieve-table tbody td.weight-cell {
+    padding: 5px 6px;
+  }
+
+  .weight-input {
+    min-height: 46px !important;
+    padding: 6px 4px !important;
+    text-align: center;
+    direction: ltr;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums;
+    background: var(--input-bg) !important;
+    border: 1.5px solid var(--input-border) !important;
+    border-radius: 7px !important;
+    color: var(--input-ink) !important;
+    width: 100%;
+    max-width: 150px;
+    margin: 0 auto;
+    display: block;
+  }
+
+  .weight-input:focus {
+    background: var(--input-focus-bg) !important;
+    border-color: var(--navy) !important;
+    box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.18) !important;
+  }
+
+  .weight-input.is-invalid {
+    border-color: var(--danger) !important;
+    background: var(--danger-bg) !important;
+    color: var(--danger) !important;
+  }
+
+  .sieve-table tbody td.cum-cell {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+  }
+
+  /* Loss Row */
+  .sieve-table tbody tr.loss-row td {
+    background: var(--loss-bg) !important;
+    border-top: 2px solid var(--loss-border);
+    padding: 13px 6px;
+    color: var(--loss-ink);
+    font-weight: 700;
+  }
+
+  .sieve-table tbody tr.loss-row td.sieve-size {
+    font-size: 15px;
+    color: var(--loss-ink);
+  }
+
+  .sieve-table tbody tr.loss-row .loss-weight-val {
+    font-size: 19px;
+    font-weight: 700;
+    direction: ltr;
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sieve-table tbody tr.loss-row td.cum-cell {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--loss-ink);
+  }
+
+  .sieve-table tbody tr.loss-row.negative td {
+    background: var(--danger-bg) !important;
+    border-top-color: var(--danger-border);
+    color: var(--danger) !important;
+  }
+
+  .sieve-table tbody tr.loss-row.negative td.sieve-size,
+  .sieve-table tbody tr.loss-row.negative td.cum-cell,
+  .sieve-table tbody tr.loss-row.negative .loss-weight-val {
+    color: var(--danger) !important;
+  }
+
+  /* ---------- Compact Summary Strip & Bar ---------- */
+  .summary-strip {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--row-alt);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+  }
+
+  .summary-nums {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    font-size: 13.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .summary-nums b {
+    color: var(--ink);
+    direction: ltr;
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .summary-nums b.neg {
+    color: var(--danger);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--loss-bg);
+    overflow: hidden;
+    border: 1px solid var(--loss-border);
+    display: flex;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--header-blue);
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+
+  .progress-fill.overflow {
+    background: var(--danger);
+  }
+
+  /* ---------- Report Footer (Signature + Sample Weight) ---------- */
+  .report-footer {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sig-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .sig-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 230px;
+    min-width: 0;
+  }
+
+  .sig-field label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+
+  .sig-input {
+    min-height: 44px !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+  }
+
+  .total-badge {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--row-alt);
+    border: 1px solid var(--line-soft);
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+
+  .total-badge b {
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    display: inline-block;
+  }
+
+  .lab-meta-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+    border-top: 1px solid var(--line-soft);
+    padding-top: 10px;
+  }
+
+  /* ---------- Action Buttons ---------- */
+  .actions-panel {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .actions-grid.triple {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (min-width: 520px) {
+    .actions-grid.triple {
+      grid-template-columns: 1.2fr 1fr 1fr;
+    }
+  }
+
+  .btn {
+    appearance: none;
+    border: 1.5px solid var(--line);
+    background: #FFFFFF;
+    color: var(--navy);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    min-height: 50px;
+    padding: 9px 12px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    text-align: center;
+  }
+
+  .btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .btn:hover {
+    background: var(--row-alt);
+    border-color: #AABACF;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn.primary {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(27, 58, 92, 0.22);
+  }
+
+  .btn.primary:hover {
+    background: var(--navy-dark);
+    border-color: var(--navy-dark);
+  }
+
+  .btn.accent {
+    background: var(--header-blue);
+    border-color: var(--header-blue);
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(46, 89, 135, 0.2);
+  }
+
+  .btn.accent:hover {
+    background: #244970;
+    border-color: #244970;
+  }
+
+  .btn.soft {
+    background: var(--loss-bg);
+    border-color: var(--loss-border);
+    color: var(--loss-ink);
+  }
+
+  .btn.soft:hover {
+    background: #CCE5F4;
+  }
+
+  .btn.danger {
+    background: #FFFFFF;
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+
+  .btn.danger:hover,
+  .btn.danger.confirming {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #FFFFFF;
+  }
+
+  .btn.sm {
+    min-height: 38px;
+    padding: 5px 10px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
+  .btn.wide-mobile {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 520px) {
+    .btn.wide-mobile {
+      grid-column: auto;
+    }
+  }
+
+  .utility-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    padding-top: 2px;
+  }
+
+  .text-link-btn {
+    background: none;
+    border: none;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 6px;
+  }
+
+  .text-link-btn:hover {
+    color: var(--navy);
+    background: var(--row-alt);
+  }
+
+  .text-link-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* ---------- Toast & Copy Fallback ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 16px);
+    background: var(--navy);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 18px;
+    border-radius: 999px;
+    box-shadow: 0 10px 26px rgba(19, 43, 69, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 120;
+    max-width: calc(100vw - 24px);
+    text-align: center;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .toast.ok {
+    background: var(--ok);
+  }
+
+  .toast.err {
+    background: var(--danger);
+  }
+
+  .copy-fallback {
+    display: none;
+    margin-top: 12px;
+    background: var(--row-alt);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 10px;
+  }
+
+  .copy-fallback.show {
+    display: block;
+  }
+
+  .copy-fallback p {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .copy-fallback textarea {
+    width: 100%;
+    min-height: 185px;
+    font: inherit;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    resize: vertical;
+  }
+
+  /* ---------- History View ---------- */
+  .history-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+
+  .history-head {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .history-head h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .history-head p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: #D2E1F2;
+  }
+
+  .history-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  @media (min-width: 520px) {
+    .history-body { padding: 18px; }
+  }
+
+  .filter-bar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  @media (min-width: 540px) {
+    .filter-bar {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+
+  .filter-bar input {
+    background: #FFFFFF !important;
+    border-color: var(--line) !important;
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .filter-bar input:focus {
+    border-color: var(--navy) !important;
+    background: #FFFFFF !important;
+  }
+
+  .chip-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .chip {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--row-alt);
+    color: var(--muted);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+
+  .chip.active {
+    background: var(--header-blue);
+    border-color: var(--header-blue);
+    color: #FFFFFF;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sample-item {
+    border: 1.5px solid var(--line-soft);
+    border-radius: 12px;
+    background: #FFFFFF;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .sample-item:hover {
+    border-color: #9FB9D6;
+    box-shadow: 0 4px 12px rgba(27, 58, 92, 0.08);
+  }
+
+  .sample-item.is-active {
+    border-color: var(--header-blue);
+    background: #F4F9FE;
+  }
+
+  .sample-item-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .sample-item-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.4;
+  }
+
+  .sample-item-meta {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .loss-pill {
+    flex-shrink: 0;
+    background: var(--loss-bg);
+    border: 1px solid var(--loss-border);
+    color: var(--loss-ink);
+    border-radius: 10px;
+    padding: 6px 10px;
+    text-align: center;
+    min-width: 82px;
+  }
+
+  .loss-pill.neg {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+
+  .loss-pill small {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .loss-pill strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+
+  .sample-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-top: 1px solid var(--line-soft);
+    padding-top: 9px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 18px;
+    color: var(--muted);
+    background: var(--row-alt);
+    border: 1.5px dashed var(--line);
+    border-radius: 12px;
+  }
+
+  .empty-state svg {
+    width: 44px;
+    height: 44px;
+    color: #93A8C0;
+    margin-bottom: 10px;
+  }
+
+  .empty-state h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    color: var(--navy);
+  }
+
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+  }
+
+  /* ---------- Image Preview Modal ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 29, 46, 0.72);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #FFFFFF;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 720px;
+    max-height: calc(100vh - 28px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+  }
+
+  .modal-head {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .modal-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .icon-close {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: transparent;
+    color: #FFFFFF;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .icon-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .modal-body {
+    padding: 14px;
+    overflow-y: auto;
+    background: #EDF2F7;
+    text-align: center;
+  }
+
+  .modal-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    box-shadow: 0 6px 20px rgba(27, 58, 92, 0.14);
+    display: block;
+    margin: 0 auto;
+    background: #FFFFFF;
+  }
+
+  .modal-hint {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .modal-actions {
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    border-top: 1px solid var(--line-soft);
+    background: #FFFFFF;
+  }
+
+  /* ---------- Small Screens ---------- */
+  @media (max-width: 420px) {
+    .sieve-table thead th { font-size: 12.5px; padding: 10px 4px; }
+    .sieve-table tbody td.sieve-size { font-size: 16px; }
+    .sieve-table tbody td.sieve-size.label-wide { font-size: 13px; }
+    .weight-input { font-size: 17px !important; min-height: 44px !important; }
+    .sieve-table tbody td.cum-cell { font-size: 17px; }
+    .sieve-table tbody tr.loss-row .loss-weight-val,
+    .sieve-table tbody tr.loss-row td.cum-cell { font-size: 17.5px; }
+    .btn { font-size: 14px; min-height: 48px; padding: 8px 9px; }
+    .tab-btn { font-size: 14px; }
+  }
+
+  /* ---------- Clean Print / PDF ---------- */
+  @media print {
+    body {
+      background: #FFFFFF !important;
+      padding: 0 !important;
+    }
+    .top-nav,
+    .editing-banner,
+    .meta-grid,
+    .summary-strip,
+    .actions-panel,
+    .copy-fallback,
+    .toast,
+    .modal-backdrop,
+    #historyView {
+      display: none !important;
+    }
+    #calcView {
+      display: block !important;
+    }
+    .sheet {
+      border: 1px solid #CBD6E2 !important;
+      box-shadow: none !important;
+      border-radius: 10px !important;
+      max-width: none !important;
+    }
+    .report-header,
+    .sieve-table thead th,
+    .sieve-table tbody tr:nth-child(even) td,
+    .sieve-table tbody tr.loss-row td,
+    .sieve-table tbody tr.loss-row.negative td {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .weight-input,
+    .sig-input {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      min-height: 0 !important;
+      padding: 2px !important;
+    }
+    .total-badge {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+    }
+    .report-footer {
+      margin-top: 18px !important;
+    }
+  }
+
+  .install-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #FFFFFF;
+    border: 1.5px solid #B8D8EA;
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 4px 12px rgba(27, 58, 92, 0.08);
+    font-size: 13.5px;
+    color: var(--navy);
+    font-weight: 600;
+  }
+  .install-bar.show { display: flex; }
+  .install-bar-text { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .install-bar-icon {
+    width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+  }
+  .install-bar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .install-close {
+    appearance: none; border: none; background: transparent; color: var(--muted);
+    font-size: 18px; line-height: 1; padding: 4px 6px; cursor: pointer;
+  }
+  @media print { .install-bar { display: none !important; } }
+
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Top Segmented Navigation -->
+  <nav class="top-nav" aria-label="التنقل الرئيسي">
+    <div class="tab-group" role="tablist">
+      <button type="button" class="tab-btn active" id="tabCalc" role="tab" aria-selected="true" aria-controls="calcView">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+          <line x1="8" y1="6" x2="16" y2="6"></line>
+          <line x1="8" y1="11" x2="10" y2="11"></line>
+          <line x1="14" y1="11" x2="16" y2="11"></line>
+          <line x1="8" y1="15" x2="10" y2="15"></line>
+          <line x1="14" y1="15" x2="16" y2="15"></line>
+          <line x1="8" y1="19" x2="16" y2="19"></line>
+        </svg>
+        حاسبة الاختبار
+      </button>
+      <button type="button" class="tab-btn" id="tabHistory" role="tab" aria-selected="false" aria-controls="historyView">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+        العينات المحفوظة
+        <span class="count-badge" id="historyCount">0</span>
+      </button>
+    </div>
+    <span class="offline-pill" title="يعمل التطبيق بالكامل بدون اتصال بالإنترنت">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      يعمل بدون إنترنت
+    </span>
+  </nav>
+
+  <div class="install-bar" id="installBar" role="region" aria-label="تثبيت التطبيق على الهاتف">
+    <div class="install-bar-text">
+      <img src="./icons/icon-192.png" alt="" class="install-bar-icon" />
+      <span id="installBarText">ثبّت التطبيق على الشاشة الرئيسية للعمل السريع بدون إنترنت</span>
+    </div>
+    <div class="install-bar-actions">
+      <button type="button" class="btn primary sm" id="installBtn">تثبيت التطبيق</button>
+      <button type="button" class="install-close" id="installDismissBtn" aria-label="إخفاء">&times;</button>
+    </div>
+  </div>
+
+
+  <!-- ==================== VIEW 1: CALCULATOR ==================== -->
+  <section id="calcView" class="view active" role="tabpanel" aria-labelledby="tabCalc">
+    <main class="sheet">
+      <header class="report-header">
+        <h1 id="reportTitle">نتائج اختبار المنخل - عينة دقيق بامب 1 (100 جم) - استخراج 72%</h1>
+        <p class="report-subtitle">
+          <span>تقرير مراقبة الجودة | صناعة المكرونة</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"></path>
+            <path d="M8.5 15h7"></path>
+          </svg>
+        </p>
+      </header>
+
+      <!-- Active saved sample editing banner -->
+      <div class="editing-banner" id="editingBanner">
+        <div class="editing-banner-info">
+          <span class="editing-banner-dot"></span>
+          <span id="editingBannerText">تعديل عينة محفوظة</span>
+        </div>
+        <button type="button" class="link-btn" id="detachEditBtn">بدء عينة منفصلة</button>
+      </div>
+
+      <div class="sheet-body">
+        <!-- Editable Sample Metadata -->
+        <div class="meta-grid">
+          <div class="field span-2">
+            <label for="sampleName">عنوان العينة</label>
+            <input type="text" id="sampleName" class="sample-input" value="عينة دقيق بامب 1" autocomplete="off" placeholder="مثال: عينة دقيق بامب 1" />
+          </div>
+          <div class="field">
+            <label for="extraction">نسبة الاستخراج</label>
+            <div class="unit-box">
+              <input type="text" id="extraction" inputmode="decimal" value="72" autocomplete="off" aria-label="نسبة الاستخراج المئوية" />
+              <span class="unit-label">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="totalWeight">وزن العينة الكلي</label>
+            <div class="unit-box">
+              <input type="text" id="totalWeight" inputmode="decimal" value="100" autocomplete="off" aria-label="إجمالي وزن العينة بالجرام" />
+              <span class="unit-label">جم</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Banner -->
+        <div class="alert-box" id="alertBox" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span id="alertText"></span>
+        </div>
+
+        <!-- Core 3-Column Sieve Table -->
+        <div class="table-wrap">
+          <table class="sieve-table" aria-label="جدول نتائج اختبار المنخل">
+            <thead>
+              <tr>
+                <th>مقاس المنخل (ميكرون)</th>
+                <th>الوزن المتخلف (جم / %)</th>
+                <th>المتخلف التراكمي (%)</th>
+              </tr>
+            </thead>
+            <tbody id="sieveRows"></tbody>
+            <tbody>
+              <tr class="loss-row" id="lossRow">
+                <td class="sieve-size">الفاقد (عجز الوزن)</td>
+                <td><span class="loss-weight-val" id="lossWeightCell">8.004</span></td>
+                <td class="cum-cell" id="lossCumCell">100%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Compact Summary Bar -->
+        <div class="summary-strip" aria-live="polite">
+          <div class="summary-nums">
+            <span>مجموع الأوزان المتخلفة: <b id="sumWeightOut">91.996</b> جم</span>
+            <span>الفاقد (عجز الوزن): <b id="lossSummaryOut">8.004</b> جم (<b id="lossPctOut">8.00%</b>)</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressFill" style="width: 92%"></div>
+          </div>
+        </div>
+
+        <!-- Signature & Footer Line -->
+        <div class="report-footer">
+          <div class="sig-row">
+            <div class="sig-field">
+              <label for="signature">توقيع:</label>
+              <input type="text" id="signature" class="sig-input" value="م / أبوالمكارم" autocomplete="off" placeholder="اسم الموقّع" />
+            </div>
+            <div class="total-badge">
+              إجمالي وزن العينة: <b id="totalWeightFooter">100</b> جم
+            </div>
+          </div>
+          <div class="lab-meta-line">
+            <span>مختبر ضبط الجودة والتحاليل المخبرية</span>
+            <span id="calcDateLabel" dir="ltr"></span>
+          </div>
+        </div>
+
+        <!-- Primary & Secondary Action Buttons -->
+        <div class="actions-panel">
+          <!-- Save buttons adapt when editing a saved record -->
+          <div class="actions-grid" id="saveActionsRow">
+            <button type="button" class="btn primary" id="saveBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              <span id="saveBtnLabel">حفظ العينة</span>
+            </button>
+            <button type="button" class="btn accent" id="shareImgBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              مشاركة كصورة
+            </button>
+            <button type="button" class="btn soft wide-mobile" id="saveCopyBtn" style="display:none;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+              حفظ كعينة جديدة
+            </button>
+          </div>
+
+          <div class="actions-grid">
+            <button type="button" class="btn" id="copyBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              نسخ النتيجة
+            </button>
+            <button type="button" class="btn" id="newBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              عينة جديدة
+            </button>
+          </div>
+
+          <div class="utility-links">
+            <button type="button" class="text-link-btn" id="exampleBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              تحميل مثال الاختبار
+            </button>
+            <button type="button" class="text-link-btn" id="printBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              طباعة / حفظ PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Clipboard fallback box -->
+        <div class="copy-fallback" id="copyFallback">
+          <p>انسخ النص التالي يدويًا:</p>
+          <textarea id="copyFallbackText" readonly></textarea>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== VIEW 2: SAVED SAMPLES HISTORY ==================== -->
+  <section id="historyView" class="view" role="tabpanel" aria-labelledby="tabHistory">
+    <div class="history-card">
+      <header class="history-head">
+        <div>
+          <h2>العينات المحفوظة</h2>
+          <p id="historySummary">محفوظة محليًا على الجهاز وتعمل بدون إنترنت</p>
+        </div>
+        <button type="button" class="link-btn" id="goNewSampleBtn">+ عينة جديدة</button>
+      </header>
+
+      <div class="history-body">
+        <div class="filter-bar">
+          <input type="search" id="searchInput" placeholder="ابحث بعنوان العينة أو الموقّع أو نسبة الاستخراج..." autocomplete="off" aria-label="البحث في العينات المحفوظة" />
+          <input type="date" id="dateFilter" aria-label="تصفية حسب التاريخ" />
+        </div>
+
+        <div class="chip-row" role="group" aria-label="تصفية سريعة بالتاريخ">
+          <button type="button" class="chip active" data-range="all">الكل</button>
+          <button type="button" class="chip" data-range="today">اليوم</button>
+          <button type="button" class="chip" data-range="week">آخر 7 أيام</button>
+          <button type="button" class="chip" data-range="month">هذا الشهر</button>
+          <button type="button" class="chip" id="clearFiltersBtn" style="display:none; color:#B91C1C; border-color:#FCA5A5; background:#FEF2F2;">مسح التصفية</button>
+        </div>
+
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== PNG PREVIEW MODAL ==================== -->
+<div class="modal-backdrop" id="imageModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle">معاينة صورة التقرير</h3>
+      <button type="button" class="icon-close" id="closeModalBtn" aria-label="إغلاق المعاينة">&times;</button>
+    </div>
+    <div class="modal-body">
+      <img id="previewImg" alt="صورة تقرير اختبار المنخل" />
+      <p class="modal-hint">يمكنك المشاركة مباشرة على واتساب أو حفظ الصورة بجودة عالية على جهازك.</p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn primary" id="modalShareBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+        مشاركة الصورة
+      </button>
+      <button type="button" class="btn soft" id="modalDownloadBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        تحميل PNG
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------------------------
+  // Constants & Defaults (matching spec + Excel v2 + sieve-report-v6.jpg)
+  // ---------------------------------------------------------------------------
+  const STORAGE_DRAFT_KEY = "sieve_app_draft_v1";
+  const STORAGE_HISTORY_KEY = "sieve_app_history_v1";
+
+  const SIEVES = [
+    { key: "250", label: "250", example: 0.147, wide: false },
+    { key: "212", label: "212", example: 0.105, wide: false },
+    { key: "180", label: "180", example: 1.243, wide: false },
+    { key: "150", label: "150", example: 5.113, wide: false },
+    { key: "125", label: "125", example: 2.058, wide: false },
+    { key: "63",  label: "63",  example: 46.430, wide: false },
+    { key: "45",  label: "45",  example: 36.400, wide: false },
+    { key: "pan", label: "الباقي (أقل من 45)", example: 0.500, wide: true }
+  ];
+
+  const DEFAULTS = {
+    sampleName: "عينة دقيق بامب 1",
+    extraction: "72",
+    totalWeight: "100",
+    signature: "م / أبوالمكارم",
+    weights: SIEVES.map((s) => s.example.toFixed(3))
+  };
+
+  // ---------------------------------------------------------------------------
+  // Safe localStorage helpers
+  // ---------------------------------------------------------------------------
+  function readStorage(key, fallback) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Exact decimal math helpers (Round Half Up, zero IEEE-754 drift)
+  // ---------------------------------------------------------------------------
+  function normalizeDigits(str) {
+    return String(str == null ? "" : str)
+      .trim()
+      .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+      .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+      .replace(/٫/g, ".")
+      .replace(/,/g, ".");
+  }
+
+  function parseDecimal(raw) {
+    const s = normalizeDigits(raw).replace(/[^0-9.\-]/g, "");
+    if (s === "" || s === "-" || s === "." || s === "-.") return NaN;
+    if (!/^-?\d*(\.\d*)?$/.test(s)) return NaN;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  // Convert a finite number to exact integer milli-units (x1000) using round-half-up
+  function toMilli(n) {
+    if (!Number.isFinite(n)) return 0;
+    const sign = n < 0 ? -1 : 1;
+    return sign * Math.floor(Math.abs(n) * 1000 + 0.5 + 1e-9);
+  }
+
+  function formatMilli(milli) {
+    const sign = milli < 0 ? "-" : "";
+    const abs = Math.abs(milli);
+    const whole = Math.floor(abs / 1000);
+    const frac = String(abs % 1000).padStart(3, "0");
+    return (abs === 0 ? "" : sign) + whole + "." + frac;
+  }
+
+  function formatTrimmedMilli(milli) {
+    return formatMilli(milli).replace(/\.?0+$/, "");
+  }
+
+  // Exact rational Round Half Up: (numMilli / denMilli) * 100 rounded to `digits` decimals
+  function formatHalfUpPercent(numMilli, denMilli, digits) {
+    if (!Number.isFinite(denMilli) || denMilli <= 0 || !Number.isFinite(numMilli)) {
+      return "—";
+    }
+    const useBigInt = typeof BigInt === "function";
+    if (useBigInt) {
+      const sign = numMilli < 0 ? -1n : 1n;
+      const scale = 10n ** BigInt(digits);
+      const numerator = BigInt(Math.abs(numMilli)) * 100n * scale;
+      const denominator = BigInt(denMilli);
+      const q = numerator / denominator;
+      const r = numerator % denominator;
+      const rounded = r * 2n >= denominator ? q + 1n : q;
+      const signed = rounded === 0n ? 0n : sign * rounded;
+      const absVal = signed < 0n ? -signed : signed;
+      const intPart = absVal / scale;
+      const fracPart = String(absVal % scale).padStart(digits, "0");
+      return (signed < 0n ? "-" : "") + intPart.toString() + "." + fracPart + "%";
+    }
+    // Fallback for legacy environments without BigInt
+    const raw = (numMilli / denMilli) * 100;
+    const factor = Math.pow(10, digits);
+    const sign = raw < 0 ? -1 : 1;
+    const rounded = sign * Math.floor(Math.abs(raw) * factor + 0.5 + 1e-9);
+    const val = (rounded === 0 ? 0 : rounded) / factor;
+    return val.toFixed(digits) + "%";
+  }
+
+  function buildReportTitle(sampleName, totalWeightMilli, extractionRaw) {
+    const cleanName = (sampleName || "").trim() || "عينة دقيق";
+    const totalLabel = totalWeightMilli > 0 ? formatTrimmedMilli(totalWeightMilli) : "—";
+    const extClean = normalizeDigits(extractionRaw).replace(/%+\s*$/, "").trim();
+    const extPart = extClean ? ` - استخراج ${extClean}%` : "";
+    return `نتائج اختبار المنخل - ${cleanName} (${totalLabel} جم)${extPart}`;
+  }
+
+  function computeSampleResults(data) {
+    const totalParsed = parseDecimal(data.totalWeight);
+    const totalValid = Number.isFinite(totalParsed) && totalParsed > 0;
+    const totalMilli = totalValid ? toMilli(totalParsed) : 0;
+
+    let runningMilli = 0;
+    let hasNegativeInput = false;
+    const weightsMilli = [];
+    const weightDisplays = [];
+    const cumMilliList = [];
+    const cumDisplays = [];
+    const invalidFlags = [];
+
+    SIEVES.forEach((_, idx) => {
+      const raw = data.weights[idx];
+      const trimmed = String(raw == null ? "" : raw).trim();
+      const parsed = trimmed === "" ? 0 : parseDecimal(trimmed);
+      const isInvalid = trimmed !== "" && !Number.isFinite(parsed);
+      invalidFlags.push(isInvalid);
+
+      const wm = isInvalid ? 0 : toMilli(parsed);
+      if (wm < 0) hasNegativeInput = true;
+      weightsMilli.push(wm);
+      weightDisplays.push(formatMilli(wm));
+
+      runningMilli += wm;
+      cumMilliList.push(runningMilli);
+      cumDisplays.push(totalValid ? formatHalfUpPercent(runningMilli, totalMilli, 2) : "—");
+    });
+
+    const lossMilli = totalValid ? totalMilli - runningMilli : 0;
+    const negativeLoss = totalValid && lossMilli < 0;
+
+    return {
+      totalValid,
+      totalMilli,
+      totalLabel: totalValid ? formatTrimmedMilli(totalMilli) : "—",
+      weightsMilli,
+      weightDisplays,
+      cumMilliList,
+      cumDisplays,
+      invalidFlags,
+      hasNegativeInput,
+      sumMilli: runningMilli,
+      sumDisplay: formatMilli(runningMilli),
+      lossMilli,
+      lossDisplay: totalValid ? formatMilli(lossMilli) : "—",
+      lossPctDisplay: totalValid ? formatHalfUpPercent(lossMilli, totalMilli, 2) : "—",
+      negativeLoss,
+      lossCumDisplay: totalValid ? "100%" : "—"
+    };
+  }
+
+  function formatDateTime(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) return "";
+    const pad = (n) => String(n).padStart(2, "0");
+    const datePart = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const h24 = pad(d.getHours());
+    const m = pad(d.getMinutes());
+    return `${datePart}  ${h24}:${m}`;
+  }
+
+  function localDateKey(d) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function generateId() {
+    return "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+  }
+
+  // ---------------------------------------------------------------------------
+  // DOM References
+  // ---------------------------------------------------------------------------
+  const tabCalc = document.getElementById("tabCalc");
+  const tabHistory = document.getElementById("tabHistory");
+  const calcView = document.getElementById("calcView");
+  const historyView = document.getElementById("historyView");
+  const historyCountEl = document.getElementById("historyCount");
+
+  const reportTitleEl = document.getElementById("reportTitle");
+  const editingBanner = document.getElementById("editingBanner");
+  const editingBannerText = document.getElementById("editingBannerText");
+  const detachEditBtn = document.getElementById("detachEditBtn");
+
+  const sampleNameEl = document.getElementById("sampleName");
+  const extractionEl = document.getElementById("extraction");
+  const totalWeightEl = document.getElementById("totalWeight");
+  const signatureEl = document.getElementById("signature");
+
+  const alertBox = document.getElementById("alertBox");
+  const alertText = document.getElementById("alertText");
+  const sieveRowsEl = document.getElementById("sieveRows");
+  const lossRowEl = document.getElementById("lossRow");
+  const lossWeightCell = document.getElementById("lossWeightCell");
+  const lossCumCell = document.getElementById("lossCumCell");
+
+  const sumWeightOut = document.getElementById("sumWeightOut");
+  const lossSummaryOut = document.getElementById("lossSummaryOut");
+  const lossPctOut = document.getElementById("lossPctOut");
+  const progressFill = document.getElementById("progressFill");
+  const totalWeightFooter = document.getElementById("totalWeightFooter");
+  const calcDateLabel = document.getElementById("calcDateLabel");
+
+  const saveActionsRow = document.getElementById("saveActionsRow");
+  const saveBtn = document.getElementById("saveBtn");
+  const saveBtnLabel = document.getElementById("saveBtnLabel");
+  const saveCopyBtn = document.getElementById("saveCopyBtn");
+  const shareImgBtn = document.getElementById("shareImgBtn");
+  const copyBtn = document.getElementById("copyBtn");
+  const newBtn = document.getElementById("newBtn");
+  const exampleBtn = document.getElementById("exampleBtn");
+  const printBtn = document.getElementById("printBtn");
+
+  const copyFallback = document.getElementById("copyFallback");
+  const copyFallbackText = document.getElementById("copyFallbackText");
+
+  const searchInput = document.getElementById("searchInput");
+  const dateFilter = document.getElementById("dateFilter");
+  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const historyList = document.getElementById("historyList");
+  const historySummary = document.getElementById("historySummary");
+  const goNewSampleBtn = document.getElementById("goNewSampleBtn");
+  const rangeChips = Array.from(document.querySelectorAll(".chip[data-range]"));
+
+  const imageModal = document.getElementById("imageModal");
+  const previewImg = document.getElementById("previewImg");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+  const modalShareBtn = document.getElementById("modalShareBtn");
+  const modalDownloadBtn = document.getElementById("modalDownloadBtn");
+  const toastEl = document.getElementById("toast");
+
+  // ---------------------------------------------------------------------------
+  // App State
+  // ---------------------------------------------------------------------------
+  let historyRecords = readStorage(STORAGE_HISTORY_KEY, []);
+  if (!Array.isArray(historyRecords)) historyRecords = [];
+
+  let activeSampleId = null; // ID if editing a saved sample
+  let activeRange = "all";
+  let pendingDeleteId = null;
+  let pendingDeleteTimer = null;
+
+  let currentModalBlob = null;
+  let currentModalFilename = "sieve-report.png";
+  let currentModalUrl = null;
+  let currentModalTitle = "";
+
+  const weightInputs = [];
+  const cumCells = [];
+
+  // ---------------------------------------------------------------------------
+  // Build Sieve Table Rows
+  // ---------------------------------------------------------------------------
+  SIEVES.forEach((sieve, i) => {
+    const tr = document.createElement("tr");
+
+    const tdSize = document.createElement("td");
+    tdSize.className = "sieve-size" + (sieve.wide ? " label-wide" : "");
+    tdSize.textContent = sieve.label;
+
+    const tdWeight = document.createElement("td");
+    tdWeight.className = "weight-cell";
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.inputMode = "decimal";
+    inp.autocomplete = "off";
+    inp.className = "weight-input";
+    inp.id = `weight_${sieve.key}`;
+    inp.placeholder = "0.000";
+    inp.setAttribute("aria-label", `الوزن المتخلف لمقاس ${sieve.label}`);
+    tdWeight.appendChild(inp);
+
+    const tdCum = document.createElement("td");
+    tdCum.className = "cum-cell";
+    tdCum.id = `cum_${sieve.key}`;
+    tdCum.textContent = "0.00%";
+
+    tr.appendChild(tdSize);
+    tr.appendChild(tdWeight);
+    tr.appendChild(tdCum);
+    sieveRowsEl.appendChild(tr);
+
+    weightInputs.push(inp);
+    cumCells.push(tdCum);
+
+    // Live calculation on every input keystroke
+    inp.addEventListener("input", () => {
+      recalcAndPersist();
+    });
+
+    // Quick select on focus for one-tap replacement in the lab
+    inp.addEventListener("focus", () => {
+      setTimeout(() => {
+        try { inp.select(); } catch (_) {}
+      }, 0);
+    });
+
+    // Cleanly format to 3 decimal places on blur without disrupting typing
+    inp.addEventListener("blur", () => {
+      const val = inp.value.trim();
+      if (val === "") {
+        inp.value = "0.000";
+      } else {
+        const parsed = parseDecimal(val);
+        if (Number.isFinite(parsed)) {
+          inp.value = formatMilli(toMilli(parsed));
+        }
+      }
+      recalcAndPersist();
+    });
+
+    // Enter jumps to next input for fast entry
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const next = weightInputs[i + 1];
+        if (next) {
+          next.focus();
+        } else {
+          inp.blur();
+        }
+      }
+    });
+  });
+
+  // Select numeric metadata on focus
+  [extractionEl, totalWeightEl].forEach((el) => {
+    el.addEventListener("focus", () => {
+      setTimeout(() => {
+        try { el.select(); } catch (_) {}
+      }, 0);
+    });
+    el.addEventListener("input", recalcAndPersist);
+  });
+
+  [sampleNameEl, signatureEl].forEach((el) => {
+    el.addEventListener("input", recalcAndPersist);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Toast helper
+  // ---------------------------------------------------------------------------
+  let toastTimer = null;
+  function showToast(msg, kind) {
+    toastEl.textContent = msg;
+    toastEl.className = "toast show" + (kind ? " " + kind : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove("show");
+    }, 2800);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Current form snapshot
+  // ---------------------------------------------------------------------------
+  function getFormData() {
+    return {
+      sampleName: sampleNameEl.value,
+      extraction: extractionEl.value,
+      totalWeight: totalWeightEl.value,
+      signature: signatureEl.value,
+      weights: weightInputs.map((inp) => inp.value)
+    };
+  }
+
+  function applyFormData(data) {
+    sampleNameEl.value = data.sampleName != null ? data.sampleName : DEFAULTS.sampleName;
+    extractionEl.value = data.extraction != null ? data.extraction : DEFAULTS.extraction;
+    totalWeightEl.value = data.totalWeight != null ? data.totalWeight : DEFAULTS.totalWeight;
+    signatureEl.value = data.signature != null ? data.signature : DEFAULTS.signature;
+    weightInputs.forEach((inp, i) => {
+      const w = data.weights && data.weights[i] != null ? data.weights[i] : "0.000";
+      const parsed = parseDecimal(w);
+      inp.value = Number.isFinite(parsed) ? formatMilli(toMilli(parsed)) : String(w);
+    });
+  }
+
+  function updateEditingUI() {
+    const rec = activeSampleId ? historyRecords.find((r) => r.id === activeSampleId) : null;
+    if (!rec) {
+      activeSampleId = null;
+      editingBanner.classList.remove("show");
+      saveBtnLabel.textContent = "حفظ العينة";
+      saveCopyBtn.style.display = "none";
+      saveActionsRow.classList.remove("triple");
+      calcDateLabel.textContent = formatDateTime(new Date().toISOString());
+    } else {
+      editingBanner.classList.add("show");
+      editingBannerText.textContent = `تعديل عينة محفوظة (${formatDateTime(rec.createdAt)})`;
+      saveBtnLabel.textContent = "تحديث العينة";
+      saveCopyBtn.style.display = "inline-flex";
+      saveActionsRow.classList.add("triple");
+      calcDateLabel.textContent = formatDateTime(rec.updatedAt || rec.createdAt);
+    }
+    historyCountEl.textContent = String(historyRecords.length);
+  }
+
+  function recalcAndPersist() {
+    const data = getFormData();
+    const res = computeSampleResults(data);
+
+    // Update report header
+    reportTitleEl.textContent = buildReportTitle(data.sampleName, res.totalMilli, data.extraction);
+
+    // Update table cumulative cells & invalid highlights
+    SIEVES.forEach((_, i) => {
+      cumCells[i].textContent = res.cumDisplays[i];
+      weightInputs[i].classList.toggle("is-invalid", res.invalidFlags[i]);
+    });
+
+    // Update loss row
+    lossWeightCell.textContent = res.lossDisplay;
+    lossCumCell.textContent = res.lossCumDisplay;
+    lossRowEl.classList.toggle("negative", res.negativeLoss);
+
+    // Update summary bar
+    sumWeightOut.textContent = res.sumDisplay;
+    lossSummaryOut.textContent = res.lossDisplay;
+    lossPctOut.textContent = res.lossPctDisplay;
+    lossSummaryOut.classList.toggle("neg", res.negativeLoss);
+    lossPctOut.classList.toggle("neg", res.negativeLoss);
+    totalWeightFooter.textContent = res.totalLabel;
+
+    if (res.totalValid) {
+      const pct = (res.sumMilli / res.totalMilli) * 100;
+      const clamped = Math.max(0, Math.min(100, pct));
+      progressFill.style.width = clamped.toFixed(1) + "%";
+      progressFill.classList.toggle("overflow", res.negativeLoss);
+    } else {
+      progressFill.style.width = "0%";
+      progressFill.classList.remove("overflow");
+    }
+
+    // Alerts
+    if (!res.totalValid) {
+      alertText.textContent = "تنبيه: يرجى إدخال إجمالي وزن عينة صحيح أكبر من صفر لحساب النسب والفاقد بدقة.";
+      alertBox.classList.add("show");
+    } else if (res.negativeLoss) {
+      alertText.textContent =
+        `تنبيه: مجموع الأوزان المتخلفة (${res.sumDisplay} جم) تجاوز وزن العينة (${res.totalLabel} جم)، والفاقد طالع بالسالب (${res.lossDisplay} جم). يرجى مراجعة الأوزان المدخلة.`;
+      alertBox.classList.add("show");
+    } else if (res.hasNegativeInput) {
+      alertText.textContent = "تنبيه: يوجد وزن مُدخل بقيمة سالبة، يرجى مراجعة الجدول.";
+      alertBox.classList.add("show");
+    } else {
+      alertBox.classList.remove("show");
+    }
+
+    // Auto-save current draft locally
+    writeStorage(STORAGE_DRAFT_KEY, {
+      ...data,
+      activeSampleId,
+      savedAt: new Date().toISOString()
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Text formatting for WhatsApp / Clipboard
+  // ---------------------------------------------------------------------------
+  function buildTextReport(record) {
+    const res = computeSampleResults(record);
+    const title = buildReportTitle(record.sampleName, res.totalMilli, record.extraction);
+    const lines = [
+      title,
+      "تقرير مراقبة الجودة | صناعة المكرونة",
+      record.createdAt ? `التاريخ: ${formatDateTime(record.createdAt)}` : "",
+      "──────────────────",
+      "مقاس المنخل (ميكرون) | المتخلف (جم) | التراكمي (%)"
+    ].filter(Boolean);
+
+    SIEVES.forEach((s, i) => {
+      lines.push(`${s.label}  |  ${res.weightDisplays[i]}  |  ${res.cumDisplays[i]}`);
+    });
+
+    lines.push("──────────────────");
+    lines.push(`الفاقد (عجز الوزن): ${res.lossDisplay} جم | الإجمالي: ${res.lossCumDisplay}`);
+    if (res.negativeLoss) {
+      lines.push("⚠️ تنبيه: مجموع الأوزان أكبر من وزن العينة.");
+    }
+    const sig = (record.signature || "").trim();
+    if (sig) {
+      lines.push(`توقيع: ${sig}`);
+    }
+    lines.push(`إجمالي وزن العينة: ${res.totalLabel} جم`);
+    return lines.join("\n");
+  }
+
+  function copyText(text, showFallbackBox) {
+    const onSuccess = () => {
+      copyFallback.classList.remove("show");
+      showToast("تم نسخ التقرير — جاهز للإرسال ✓", "ok");
+    };
+    const onFail = () => {
+      if (showFallbackBox) {
+        copyFallbackText.value = text;
+        copyFallback.classList.add("show");
+        copyFallbackText.focus();
+        copyFallbackText.select();
+      }
+      try {
+        const tmp = document.createElement("textarea");
+        tmp.value = text;
+        tmp.style.position = "fixed";
+        tmp.style.opacity = "0";
+        document.body.appendChild(tmp);
+        tmp.focus();
+        tmp.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(tmp);
+        if (ok) { onSuccess(); return; }
+      } catch (_) {}
+      showToast("حدّد النص الموضح وانسخه يدويًا", "err");
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(onSuccess, onFail);
+    } else {
+      onFail();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Tab Switching
+  // ---------------------------------------------------------------------------
+  function switchTab(target) {
+    const isCalc = target === "calc";
+    tabCalc.classList.toggle("active", isCalc);
+    tabCalc.setAttribute("aria-selected", String(isCalc));
+    tabHistory.classList.toggle("active", !isCalc);
+    tabHistory.setAttribute("aria-selected", String(!isCalc));
+    calcView.classList.toggle("active", isCalc);
+    historyView.classList.toggle("active", !isCalc);
+    if (!isCalc) {
+      renderHistory();
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  tabCalc.addEventListener("click", () => switchTab("calc"));
+  tabHistory.addEventListener("click", () => switchTab("history"));
+
+  // ---------------------------------------------------------------------------
+  // Save / Update / Load / Delete History
+  // ---------------------------------------------------------------------------
+  function buildRecordFromForm(existing) {
+    const data = getFormData();
+    const res = computeSampleResults(data);
+    const now = new Date().toISOString();
+    const cleanedWeights = res.weightDisplays.slice();
+    return {
+      id: existing ? existing.id : generateId(),
+      createdAt: existing ? existing.createdAt : now,
+      updatedAt: now,
+      sampleName: (data.sampleName || "").trim() || "عينة دقيق",
+      extraction: normalizeDigits(data.extraction).replace(/%+\s*$/, "").trim(),
+      totalWeight: res.totalValid ? res.totalLabel : (normalizeDigits(data.totalWeight).trim() || "100"),
+      signature: (data.signature || "").trim(),
+      weights: cleanedWeights,
+      cums: res.cumDisplays,
+      sumWeight: res.sumDisplay,
+      lossWeight: res.lossDisplay,
+      negativeLoss: res.negativeLoss
+    };
+  }
+
+  function saveCurrentSample(forceNew) {
+    const existing = (!forceNew && activeSampleId)
+      ? historyRecords.find((r) => r.id === activeSampleId)
+      : null;
+
+    const record = buildRecordFromForm(existing);
+
+    if (existing) {
+      const idx = historyRecords.findIndex((r) => r.id === existing.id);
+      if (idx >= 0) historyRecords[idx] = record;
+      activeSampleId = record.id;
+      showToast("تم تحديث العينة المحفوظة بنجاح ✓", "ok");
+    } else {
+      historyRecords.unshift(record);
+      activeSampleId = record.id;
+      showToast("تم حفظ العينة في السجل ✓", "ok");
+    }
+
+    writeStorage(STORAGE_HISTORY_KEY, historyRecords);
+    applyFormData(record);
+    updateEditingUI();
+    recalcAndPersist();
+  }
+
+  saveBtn.addEventListener("click", () => saveCurrentSample(false));
+  saveCopyBtn.addEventListener("click", () => saveCurrentSample(true));
+
+  detachEditBtn.addEventListener("click", () => {
+    activeSampleId = null;
+    updateEditingUI();
+    recalcAndPersist();
+    showToast("تم فصل التعديل — الحفظ القادم سيكون كعينة جديدة");
+  });
+
+  function startNewBlankSample() {
+    activeSampleId = null;
+    weightInputs.forEach((inp) => { inp.value = "0.000"; });
+    copyFallback.classList.remove("show");
+    updateEditingUI();
+    recalcAndPersist();
+    switchTab("calc");
+    showToast("تم تصفير الأوزان لعينة جديدة — العنوان والتوقيع محفوظان");
+    setTimeout(() => {
+      if (weightInputs[0]) weightInputs[0].focus();
+    }, 80);
+  }
+
+  newBtn.addEventListener("click", startNewBlankSample);
+  goNewSampleBtn.addEventListener("click", startNewBlankSample);
+
+  exampleBtn.addEventListener("click", () => {
+    activeSampleId = null;
+    applyFormData(DEFAULTS);
+    copyFallback.classList.remove("show");
+    updateEditingUI();
+    recalcAndPersist();
+    showToast("تم تحميل أرقام مثال الاختبار ✓", "ok");
+  });
+
+  copyBtn.addEventListener("click", () => {
+    recalcAndPersist();
+    const record = buildRecordFromForm(
+      activeSampleId ? historyRecords.find((r) => r.id === activeSampleId) : null
+    );
+    copyText(buildTextReport(record), true);
+  });
+
+  printBtn.addEventListener("click", () => {
+    recalcAndPersist();
+    window.print();
+  });
+
+  function openSampleForEdit(id) {
+    const rec = historyRecords.find((r) => r.id === id);
+    if (!rec) return;
+    activeSampleId = rec.id;
+    applyFormData(rec);
+    copyFallback.classList.remove("show");
+    updateEditingUI();
+    recalcAndPersist();
+    switchTab("calc");
+    showToast("تم فتح العينة — أي تعديل يحسب تلقائيًا");
+  }
+
+  function deleteSample(id) {
+    historyRecords = historyRecords.filter((r) => r.id !== id);
+    writeStorage(STORAGE_HISTORY_KEY, historyRecords);
+    if (activeSampleId === id) {
+      activeSampleId = null;
+      updateEditingUI();
+      recalcAndPersist();
+    } else {
+      historyCountEl.textContent = String(historyRecords.length);
+    }
+    pendingDeleteId = null;
+    renderHistory();
+    showToast("تم حذف العينة من السجل");
+  }
+
+  // ---------------------------------------------------------------------------
+  // History Filtering & Rendering
+  // ---------------------------------------------------------------------------
+  function getFilteredHistory() {
+    const q = normalizeDigits(searchInput.value).toLowerCase();
+    const dateVal = dateFilter.value; // YYYY-MM-DD
+    const now = new Date();
+    const todayKey = localDateKey(now);
+    const weekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).getTime();
+
+    return historyRecords
+      .slice()
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .filter((rec) => {
+        if (q) {
+          const hay = normalizeDigits(
+            `${rec.sampleName || ""} ${rec.signature || ""} ${rec.extraction || ""} ${rec.createdAt || ""}`
+          ).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        const dt = new Date(rec.createdAt);
+        const recKey = isNaN(dt.getTime()) ? "" : localDateKey(dt);
+        if (dateVal) {
+          return recKey === dateVal;
+        }
+        if (activeRange === "today") {
+          return recKey === todayKey;
+        }
+        if (activeRange === "week") {
+          return dt.getTime() >= weekAgo;
+        }
+        if (activeRange === "month") {
+          return dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth();
+        }
+        return true;
+      });
+  }
+
+  function renderHistory() {
+    historyCountEl.textContent = String(historyRecords.length);
+    const hasFilter = searchInput.value.trim() !== "" || dateFilter.value !== "" || activeRange !== "all";
+    clearFiltersBtn.style.display = hasFilter ? "inline-flex" : "none";
+
+    const items = getFilteredHistory();
+    historySummary.textContent = historyRecords.length === 0
+      ? "لم يتم حفظ أي عينات بعد"
+      : `إجمالي العينات: ${historyRecords.length} • المعروض: ${items.length}`;
+
+    historyList.innerHTML = "";
+
+    if (items.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="9" y1="15" x2="15" y2="15"></line>
+        </svg>
+        <h3>${historyRecords.length === 0 ? "لا توجد عينات محفوظة حتى الآن" : "لا توجد نتائج مطابقة للبحث"}</h3>
+        <p>${historyRecords.length === 0 ? "من شاشة الحاسبة اضغط «حفظ العينة» للاحتفاظ بالتقرير هنا والرجوع إليه في أي وقت." : "جرّب مسح التصفية أو اختيار تاريخ آخر."}</p>
+      `;
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "btn primary sm";
+      action.textContent = historyRecords.length === 0 ? "الرجوع للحاسبة" : "مسح التصفية";
+      action.addEventListener("click", () => {
+        if (historyRecords.length === 0) {
+          switchTab("calc");
+        } else {
+          resetHistoryFilters();
+        }
+      });
+      empty.appendChild(action);
+      historyList.appendChild(empty);
+      return;
+    }
+
+    items.forEach((rec) => {
+      const live = computeSampleResults(rec);
+      const card = document.createElement("article");
+      card.className = "sample-item" + (rec.id === activeSampleId ? " is-active" : "");
+
+      const top = document.createElement("div");
+      top.className = "sample-item-top";
+      top.addEventListener("click", () => openSampleForEdit(rec.id));
+
+      const info = document.createElement("div");
+      info.style.minWidth = "0";
+      const title = document.createElement("h3");
+      title.className = "sample-item-title";
+      title.textContent = rec.sampleName || "عينة دقيق";
+
+      const meta = document.createElement("div");
+      meta.className = "sample-item-meta";
+      const dateSpan = document.createElement("span");
+      dateSpan.dir = "ltr";
+      dateSpan.textContent = formatDateTime(rec.createdAt);
+      const detailsSpan = document.createElement("span");
+      const extLabel = rec.extraction ? `استخراج ${rec.extraction}% • ` : "";
+      detailsSpan.textContent = `${extLabel}وزن ${live.totalLabel} جم`;
+      meta.appendChild(dateSpan);
+      meta.appendChild(detailsSpan);
+      if (rec.signature) {
+        const sigSpan = document.createElement("span");
+        sigSpan.textContent = `توقيع: ${rec.signature}`;
+        meta.appendChild(sigSpan);
+      }
+
+      info.appendChild(title);
+      info.appendChild(meta);
+
+      const pill = document.createElement("div");
+      pill.className = "loss-pill" + (live.negativeLoss ? " neg" : "");
+      const pillLabel = document.createElement("small");
+      pillLabel.textContent = "الفاقد";
+      const pillVal = document.createElement("strong");
+      pillVal.textContent = `${live.lossDisplay} جم`;
+      pill.appendChild(pillLabel);
+      pill.appendChild(pillVal);
+
+      top.appendChild(info);
+      top.appendChild(pill);
+
+      const actions = document.createElement("div");
+      actions.className = "sample-item-actions";
+
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "btn primary sm";
+      openBtn.textContent = "فتح وتعديل";
+      openBtn.addEventListener("click", () => openSampleForEdit(rec.id));
+
+      const imgBtn = document.createElement("button");
+      imgBtn.type = "button";
+      imgBtn.className = "btn soft sm";
+      imgBtn.textContent = "صورة PNG";
+      imgBtn.addEventListener("click", () => openReportImageModal(rec));
+
+      const txtBtn = document.createElement("button");
+      txtBtn.type = "button";
+      txtBtn.className = "btn sm";
+      txtBtn.textContent = "نسخ";
+      txtBtn.addEventListener("click", () => copyText(buildTextReport(rec), false));
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      const isConfirming = pendingDeleteId === rec.id;
+      delBtn.className = "btn danger sm" + (isConfirming ? " confirming" : "");
+      delBtn.style.marginInlineStart = "auto";
+      delBtn.textContent = isConfirming ? "تأكيد الحذف؟" : "حذف";
+      delBtn.addEventListener("click", () => {
+        if (pendingDeleteId === rec.id) {
+          clearTimeout(pendingDeleteTimer);
+          deleteSample(rec.id);
+        } else {
+          pendingDeleteId = rec.id;
+          renderHistory();
+          clearTimeout(pendingDeleteTimer);
+          pendingDeleteTimer = setTimeout(() => {
+            pendingDeleteId = null;
+            renderHistory();
+          }, 4000);
+        }
+      });
+
+      actions.appendChild(openBtn);
+      actions.appendChild(imgBtn);
+      actions.appendChild(txtBtn);
+      actions.appendChild(delBtn);
+
+      card.appendChild(top);
+      card.appendChild(actions);
+      historyList.appendChild(card);
+    });
+  }
+
+  function resetHistoryFilters() {
+    searchInput.value = "";
+    dateFilter.value = "";
+    activeRange = "all";
+    rangeChips.forEach((c) => c.classList.toggle("active", c.dataset.range === "all"));
+    renderHistory();
+  }
+
+  searchInput.addEventListener("input", renderHistory);
+  dateFilter.addEventListener("change", () => {
+    if (dateFilter.value) {
+      activeRange = "custom";
+      rangeChips.forEach((c) => c.classList.remove("active"));
+    } else {
+      activeRange = "all";
+      rangeChips.forEach((c) => c.classList.toggle("active", c.dataset.range === "all"));
+    }
+    renderHistory();
+  });
+  rangeChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      activeRange = chip.dataset.range;
+      dateFilter.value = "";
+      rangeChips.forEach((c) => c.classList.toggle("active", c === chip));
+      renderHistory();
+    });
+  });
+  clearFiltersBtn.addEventListener("click", resetHistoryFilters);
+
+  // ---------------------------------------------------------------------------
+  // Canvas PNG Report Generator (matching sieve-report-v6.jpg)
+  // ---------------------------------------------------------------------------
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    const tl = typeof r === "number" ? r : r.tl || 0;
+    const tr = typeof r === "number" ? r : r.tr || 0;
+    const br = typeof r === "number" ? r : r.br || 0;
+    const bl = typeof r === "number" ? r : r.bl || 0;
+    ctx.beginPath();
+    ctx.moveTo(x + tl, y);
+    ctx.lineTo(x + w - tr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+    ctx.lineTo(x + w, y + h - br);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+    ctx.lineTo(x + bl, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+    ctx.lineTo(x, y + tr);
+    ctx.quadraticCurveTo(x, y, x + tl, y);
+    ctx.closePath();
+  }
+
+  function drawFlaskIcon(ctx, cx, cy, size, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const s = size / 24;
+    ctx.translate(cx - size / 2, cy - size / 2);
+    ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.moveTo(9, 3);
+    ctx.lineTo(15, 3);
+    ctx.moveTo(10, 3);
+    ctx.lineTo(10, 9.5);
+    ctx.lineTo(5.2, 18.2);
+    ctx.quadraticCurveTo(4.4, 20.5, 6.8, 21);
+    ctx.lineTo(17.2, 21);
+    ctx.quadraticCurveTo(19.6, 20.5, 18.8, 18.2);
+    ctx.lineTo(14, 9.5);
+    ctx.lineTo(14, 3);
+    ctx.moveTo(8, 15.2);
+    ctx.lineTo(16, 15.2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function generateReportCanvas(record) {
+    const res = computeSampleResults(record);
+    const title = buildReportTitle(record.sampleName, res.totalMilli, record.extraction);
+    const subtitle = "تقرير مراقبة الجودة | صناعة المكرونة";
+    const sigText = "توقيع: " + ((record.signature || "").trim() || "م / أبوالمكارم");
+    const totalFooterText = `إجمالي وزن العينة: ${res.totalLabel} جم`;
+    const dateStamp = formatDateTime(record.updatedAt || record.createdAt || new Date().toISOString());
+
+    const W = 1280;
+    const H = 960;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const fontStack = '"IBM Plex Sans Arabic", "Cairo", "Tajawal", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif';
+
+    // Outer light background
+    ctx.fillStyle = "#F4F6F9";
+    ctx.fillRect(0, 0, W, H);
+
+    // Report card
+    const cardX = 32;
+    const cardY = 26;
+    const cardW = W - 64;
+    const cardH = H - 52;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(27, 58, 92, 0.12)";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 6;
+    drawRoundRect(ctx, cardX, cardY, cardW, cardH, 18);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.restore();
+
+    drawRoundRect(ctx, cardX, cardY, cardW, cardH, 18);
+    ctx.strokeStyle = "#CBD6E2";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Navy Header Banner (#1B3A5C)
+    const bannerH = 128;
+    ctx.save();
+    drawRoundRect(ctx, cardX, cardY, cardW, bannerH, { tl: 18, tr: 18, br: 0, bl: 0 });
+    ctx.fillStyle = "#1B3A5C";
+    ctx.fill();
+    ctx.restore();
+
+    // Title text auto-sized to fit banner comfortably
+    let titleSize = 35;
+    ctx.font = `700 ${titleSize}px ${fontStack}`;
+    while (titleSize > 22 && ctx.measureText(title).width > cardW - 72) {
+      titleSize -= 1;
+      ctx.font = `700 ${titleSize}px ${fontStack}`;
+    }
+    ctx.direction = "rtl";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText(title, W / 2, cardY + 50);
+
+    // Subtitle + Flask icon
+    ctx.font = `500 22px ${fontStack}`;
+    ctx.fillStyle = "#D8E5F3";
+    const subW = ctx.measureText(subtitle).width;
+    ctx.fillText(subtitle, W / 2 + 16, cardY + 95);
+    drawFlaskIcon(ctx, W / 2 - subW / 2 - 6, cardY + 94, 22, "#D8E5F3");
+
+    // Table geometry (RTL: right = size, middle = weight, left = cumulative)
+    const tblX = cardX + 26;
+    const tblY = cardY + bannerH + 34;
+    const tblW = cardW - 52;
+    const headerH = 58;
+    const rowH = 54;
+    const lossRowH = 60;
+    const totalRowsH = headerH + SIEVES.length * rowH + lossRowH;
+
+    const colCumW = Math.round(tblW * 0.30);
+    const colWeightW = Math.round(tblW * 0.34);
+    const colSizeW = tblW - colCumW - colWeightW;
+
+    const xCum = tblX;
+    const xWeight = tblX + colCumW;
+    const xSize = xWeight + colWeightW;
+
+    // Table header (#2E5987)
+    ctx.fillStyle = "#2E5987";
+    ctx.fillRect(tblX, tblY, tblW, headerH);
+
+    ctx.font = `700 22px ${fontStack}`;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.direction = "rtl";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("مقاس المنخل (ميكرون)", xSize + colSizeW / 2, tblY + headerH / 2 + 1);
+    ctx.fillText("الوزن المتخلف (جم / %)", xWeight + colWeightW / 2, tblY + headerH / 2 + 1);
+    ctx.fillText("المتخلف التراكمي (%)", xCum + colCumW / 2, tblY + headerH / 2 + 1);
+
+    // Subtle header vertical dividers
+    ctx.strokeStyle = "rgba(255,255,255,0.42)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(xWeight, tblY);
+    ctx.lineTo(xWeight, tblY + headerH);
+    ctx.moveTo(xSize, tblY);
+    ctx.lineTo(xSize, tblY + headerH);
+    ctx.stroke();
+
+    // Data rows (alternating #FFFFFF / #F2F5F9)
+    SIEVES.forEach((sieve, i) => {
+      const y = tblY + headerH + i * rowH;
+      ctx.fillStyle = i % 2 === 1 ? "#F2F5F9" : "#FFFFFF";
+      ctx.fillRect(tblX, y, tblW, rowH);
+
+      // Horizontal row divider
+      ctx.strokeStyle = "#CBD6E2";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(tblX, y);
+      ctx.lineTo(tblX + tblW, y);
+      ctx.stroke();
+
+      // Sieve size
+      ctx.fillStyle = "#18293B";
+      ctx.direction = sieve.wide ? "rtl" : "ltr";
+      ctx.font = sieve.wide ? `600 22px ${fontStack}` : `500 23px ${fontStack}`;
+      ctx.textAlign = "center";
+      ctx.fillText(sieve.label, xSize + colSizeW / 2, y + rowH / 2 + 1);
+
+      // Retained weight
+      ctx.direction = "ltr";
+      ctx.font = `500 24px ${fontStack}`;
+      ctx.fillStyle = "#111827";
+      ctx.fillText(res.weightDisplays[i], xWeight + colWeightW / 2, y + rowH / 2 + 1);
+
+      // Cumulative %
+      ctx.fillText(res.cumDisplays[i], xCum + colCumW / 2, y + rowH / 2 + 1);
+    });
+
+    // Loss row (#DCEEF7 or red alert if negative)
+    const lossY = tblY + headerH + SIEVES.length * rowH;
+    ctx.fillStyle = res.negativeLoss ? "#FEE2E2" : "#DCEEF7";
+    ctx.fillRect(tblX, lossY, tblW, lossRowH);
+
+    ctx.strokeStyle = res.negativeLoss ? "#FCA5A5" : "#B8D8EA";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tblX, lossY);
+    ctx.lineTo(tblX + tblW, lossY);
+    ctx.stroke();
+
+    const lossInk = res.negativeLoss ? "#B91C1C" : "#0F2942";
+    ctx.fillStyle = lossInk;
+    ctx.textAlign = "center";
+    ctx.direction = "rtl";
+    ctx.font = `700 23px ${fontStack}`;
+    ctx.fillText("الفاقد (عجز الوزن)", xSize + colSizeW / 2, lossY + lossRowH / 2 + 1);
+
+    ctx.direction = "ltr";
+    ctx.font = `700 26px ${fontStack}`;
+    ctx.fillText(res.lossDisplay, xWeight + colWeightW / 2, lossY + lossRowH / 2 + 1);
+    ctx.fillText(res.lossCumDisplay, xCum + colCumW / 2, lossY + lossRowH / 2 + 1);
+
+    // Table vertical grid & outer frame
+    ctx.strokeStyle = "#CBD6E2";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(xWeight, tblY + headerH);
+    ctx.lineTo(xWeight, tblY + totalRowsH);
+    ctx.moveTo(xSize, tblY + headerH);
+    ctx.lineTo(xSize, tblY + totalRowsH);
+    ctx.stroke();
+    ctx.strokeRect(tblX, tblY, tblW, totalRowsH);
+
+    // Negative warning strip on image if applicable
+    let nextY = tblY + totalRowsH + 26;
+    if (res.negativeLoss) {
+      drawRoundRect(ctx, tblX, nextY - 6, tblW, 38, 8);
+      ctx.fillStyle = "#FEF2F2";
+      ctx.fill();
+      ctx.strokeStyle = "#FCA5A5";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.font = `700 18px ${fontStack}`;
+      ctx.fillStyle = "#B91C1C";
+      ctx.fillText(
+        `تنبيه: مجموع الأوزان المتخلفة (${res.sumDisplay} جم) أكبر من وزن العينة (${res.totalLabel} جم)`,
+        W / 2,
+        nextY + 13
+      );
+      nextY += 44;
+    }
+
+    // Signature block (bottom-left, matching sieve-report-v6.jpg)
+    const sigBaseY = cardY + cardH - 102;
+    ctx.direction = "rtl";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#111827";
+    ctx.font = `700 28px ${fontStack}`;
+    ctx.fillText(sigText, cardX + 36, sigBaseY);
+
+    ctx.fillStyle = "#52657A";
+    ctx.font = `500 19px ${fontStack}`;
+    ctx.fillText("مهندس مراقبة الجودة", cardX + 36, sigBaseY + 34);
+
+    // Subtle signature underline
+    ctx.strokeStyle = "#CBD6E2";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cardX + 36, sigBaseY + 52);
+    ctx.lineTo(cardX + 300, sigBaseY + 52);
+    ctx.stroke();
+
+    // Sample date/time on bottom-right above footer divider
+    ctx.textAlign = "right";
+    ctx.direction = "ltr";
+    ctx.font = `500 18px ${fontStack}`;
+    ctx.fillStyle = "#64748B";
+    ctx.fillText(dateStamp, cardX + cardW - 36, sigBaseY + 26);
+
+    // Bottom divider & footer labels
+    const footLineY = cardY + cardH - 48;
+    ctx.strokeStyle = "#DCE4EE";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cardX + 26, footLineY);
+    ctx.lineTo(cardX + cardW - 26, footLineY);
+    ctx.stroke();
+
+    ctx.fillStyle = "#52657A";
+    ctx.font = `500 19px ${fontStack}`;
+    ctx.direction = "rtl";
+    ctx.textAlign = "right";
+    ctx.fillText("مختبر ضبط الجودة والتحاليل المخبرية", cardX + cardW - 32, footLineY + 25);
+
+    ctx.textAlign = "left";
+    ctx.fillText(totalFooterText, cardX + 32, footLineY + 25);
+
+    return canvas;
+  }
+
+  function makeSafeFilename(record) {
+    const clean = (record.sampleName || "sieve-report")
+      .trim()
+      .replace(/[^\u0600-\u06FFa-zA-Z0-9\-_ ]+/g, "")
+      .replace(/\s+/g, "-")
+      .slice(0, 40) || "sieve-report";
+    const dt = new Date(record.createdAt || Date.now());
+    const dateKey = isNaN(dt.getTime()) ? localDateKey(new Date()) : localDateKey(dt);
+    return `نتائج-المنخل-${clean}-${dateKey}.png`;
+  }
+
+  function openReportImageModal(record) {
+    const canvas = generateReportCanvas(record);
+    const res = computeSampleResults(record);
+    currentModalTitle = buildReportTitle(record.sampleName, res.totalMilli, record.extraction);
+    currentModalFilename = makeSafeFilename(record);
+
+    if (currentModalUrl) {
+      URL.revokeObjectURL(currentModalUrl);
+      currentModalUrl = null;
+    }
+
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        showToast("تعذّر إنشاء صورة التقرير", "err");
+        return;
+      }
+      currentModalBlob = blob;
+      currentModalUrl = URL.createObjectURL(blob);
+      previewImg.src = currentModalUrl;
+      imageModal.classList.add("open");
+    }, "image/png");
+  }
+
+  function closeImageModal() {
+    imageModal.classList.remove("open");
+  }
+
+  function triggerDownloadPng() {
+    if (!currentModalUrl) return;
+    const a = document.createElement("a");
+    a.href = currentModalUrl;
+    a.download = currentModalFilename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("تم تحميل صورة التقرير (PNG) ✓", "ok");
+  }
+
+  async function triggerSharePng() {
+    if (!currentModalBlob) return;
+    try {
+      const file = new File([currentModalBlob], currentModalFilename, { type: "image/png" });
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        await navigator.share({
+          files: [file],
+          title: currentModalTitle
+        });
+        showToast("تمت مشاركة التقرير ✓", "ok");
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+    triggerDownloadPng();
+  }
+
+  shareImgBtn.addEventListener("click", () => {
+    recalcAndPersist();
+    const record = buildRecordFromForm(
+      activeSampleId ? historyRecords.find((r) => r.id === activeSampleId) : null
+    );
+    openReportImageModal(record);
+  });
+
+  modalShareBtn.addEventListener("click", triggerSharePng);
+  modalDownloadBtn.addEventListener("click", triggerDownloadPng);
+  closeModalBtn.addEventListener("click", closeImageModal);
+  imageModal.addEventListener("click", (e) => {
+    if (e.target === imageModal) closeImageModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && imageModal.classList.contains("open")) {
+      closeImageModal();
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Boot & Restore Draft
+  // ---------------------------------------------------------------------------
+  const savedDraft = readStorage(STORAGE_DRAFT_KEY, null);
+  if (savedDraft && Array.isArray(savedDraft.weights) && savedDraft.weights.length === SIEVES.length) {
+    applyFormData(savedDraft);
+    if (savedDraft.activeSampleId && historyRecords.some((r) => r.id === savedDraft.activeSampleId)) {
+      activeSampleId = savedDraft.activeSampleId;
+    }
+  } else {
+    applyFormData(DEFAULTS);
+  }
+
+  updateEditingUI();
+  recalcAndPersist();
+})();
+</script>
+
+<script>
+  (function () {
+    "use strict";
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    const bar = document.getElementById("installBar");
+    const textEl = document.getElementById("installBarText");
+    const btn = document.getElementById("installBtn");
+    const dismissBtn = document.getElementById("installDismissBtn");
+    if (!bar || !btn) return;
+
+    const isStandalone =
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+    const isDismissed = (() => {
+      try { return sessionStorage.getItem("sieve_install_dismissed") === "1"; } catch (_) { return false; }
+    })();
+    if (isStandalone || isDismissed) return;
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      textEl.textContent = "أضف «اختبار المنخل» للشاشة الرئيسية لاستخدامه كتطبيق بدون إنترنت";
+      btn.style.display = "inline-flex";
+      bar.classList.add("show");
+    });
+
+    btn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      try { await deferredPrompt.userChoice; } catch (_) {}
+      deferredPrompt = null;
+      bar.classList.remove("show");
+    });
+
+    dismissBtn.addEventListener("click", () => {
+      bar.classList.remove("show");
+      try { sessionStorage.setItem("sieve_install_dismissed", "1"); } catch (_) {}
+    });
+
+    window.addEventListener("appinstalled", () => {
+      bar.classList.remove("show");
+      deferredPrompt = null;
+    });
+
+    // Friendly guidance for iOS Safari where beforeinstallprompt does not exist
+    const ua = navigator.userAgent || "";
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+    if (isIOS && isSafari && location.protocol === "https:") {
+      textEl.textContent = "للتثبيت على آيفون: اضغط زر المشاركة (↑) ثم «إضافة إلى الشاشة الرئيسية»";
+      btn.style.display = "none";
+      bar.classList.add("show");
+    }
+  })();
+</script>
+</body>
+</html>
